@@ -8,29 +8,30 @@
 //   3. YouTube Short: "https://youtube.com/shorts/XXXX"
 //   4. Facebook reel: "https://www.facebook.com/reel/XXXX"
 //
+// `title` = short name under the video, `note` = one plain line about the edit.
 // `poster` = cover image shown before the video plays (put it in images/thumbs/).
 // Without a poster the card is a dark box until someone clicks play.
 // Add  wide: true  only for landscape (16:9) videos.
 // Rules (from MEMORY.md): real work only. No stats you can't back up.
 // ─────────────────────────────────────────────────────────────
 
-// Shown in the "Work" section.
+// Shown in the "Work" section. A "Your footage" card is added after the last reel.
 window.REELS = [
   {
-    client: "Retainer client",
-    note: "Long talk cut into a tight 9:16 highlight.",
+    title: "Talk to highlight",
+    note: "A long talk cut into a tight 9:16 highlight.",
     src: "https://drive.google.com/file/d/1KC_983OmfpiiAVNy4D-qhhVQk0e02JxI/view",
     poster: "images/thumbs/drive-1KC_983OmfpiiAVNy4D-qhhVQk0e02JxI.jpg"
   },
   {
-    client: "Retainer client",
-    note: "Kinetic title cards and captions.",
+    title: "Kinetic captions",
+    note: "Title cards and word-by-word captions.",
     src: "https://drive.google.com/file/d/1VI-0B-deZBl3AqHd0K8OcsrEMMloF3n9/view",
     poster: "images/thumbs/drive-1VI-0B-deZBl3AqHd0K8OcsrEMMloF3n9.jpg"
   },
   {
-    client: "Retainer client",
-    note: "Same series, edited as a batch.",
+    title: "Series batch",
+    note: "Same series as the one before, edited as a batch.",
     src: "https://drive.google.com/file/d/1hJhs0Gzgwy-9j_LyWh9JDp9PqYPe30l8/view",
     poster: "images/thumbs/drive-1hJhs0Gzgwy-9j_LyWh9JDp9PqYPe30l8.jpg"
   }

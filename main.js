@@ -48,7 +48,13 @@
   // Work grid
   var grid = document.getElementById("reel-grid");
   if (groups.work.some(function (r) { return r.wide; })) grid.classList.add("has-wide");
-  grid.innerHTML = groups.work.length ? groups.work.map(function (r, i) { return card(r, i, "work"); }).join("") :
+  grid.innerHTML = groups.work.length ? groups.work.map(function (r, i) { return card(r, i, "work"); }).join("") +
+    '<div class="reel-cta">' +
+      '<p class="mono">Your footage</p>' +
+      '<h3>Send 2–3 clips</h3>' +
+      '<p>I cut a free 15-second reel from them so you can judge the work.</p>' +
+      '<a class="link" href="#contact">Get a free sample</a>' +
+    '</div>' :
     '<div class="reel-empty">' +
       '<div class="reel-frame placeholder"><span>9:16</span></div>' +
       '<div><h3>Sample reels on request</h3>' +
