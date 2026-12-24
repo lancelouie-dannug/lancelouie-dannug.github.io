@@ -14,6 +14,7 @@ python3 -m http.server 8000
 
 Then open <http://localhost:8000/binangonan-plaza/>. Opening `index.html` straight from disk does not work.
 In walk mode, drag to look and use WASD, the arrow keys or the on-screen arrows to move.
+On a computer, press L or **Lock mouse** to look without dragging; Esc releases it.
 
 ## What it rests on
 

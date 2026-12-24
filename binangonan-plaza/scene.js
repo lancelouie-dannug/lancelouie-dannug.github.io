@@ -374,10 +374,35 @@ const help = document.getElementById('help');
 const pad = document.getElementById('pad');
 const canvas = renderer.domElement;
 
+// Optional mouse lock: the mouse turns the view without holding a button.
+const lockButton = document.getElementById('lock');
+const canLock = 'requestPointerLock' in canvas && matchMedia('(any-pointer: fine)').matches;
+const locked = () => document.pointerLockElement === canvas;
+const WALK_HELP = 'Drag to look around. Move with WASD, the arrow keys or the on-screen arrows. Shift runs.';
+
+function turn(dx, dy) {
+  camera.rotation.y += dx;
+  camera.rotation.x = THREE.MathUtils.clamp(camera.rotation.x + dy, -1.2, 1.2);
+}
+function lockRefused() {
+  help.textContent = 'Mouse lock is not available here. Drag to look instead.';
+}
+async function toggleLock() {
+  if (locked()) return document.exitPointerLock();
+  try {
+    await canvas.requestPointerLock();
+  } catch {
+    lockRefused();
+  }
+}
+
 function setWalking(on) {
   walking = on;
   orbit.enabled = !on;
   pad.hidden = !on;
+  // Only offered where there is a mouse to lock.
+  lockButton.hidden = !on || !canLock;
+  if (!on && locked()) document.exitPointerLock();
   keys.clear();
   document.body.classList.toggle('walking', on);
 }
@@ -398,7 +423,7 @@ function startWalk() {
   const { stage, courtLength } = surroundings.userData;
   camera.position.copy(stage.localToWorld(new THREE.Vector3(4.5, 1.65, courtLength - 3)));
   camera.lookAt(stage.localToWorld(new THREE.Vector3(0, 3.5, 0)));
-  help.textContent = 'Drag to look around. Move with WASD, the arrow keys or the on-screen arrows. Shift runs.';
+  help.textContent = WALK_HELP;
 }
 
 document.getElementById('orbit').onclick = overview;
@@ -406,17 +431,29 @@ document.getElementById('walk').onclick = (e) => { e.target.blur(); startWalk();
 
 let look = null;
 canvas.addEventListener('pointerdown', (e) => {
-  if (!walking) return;
+  if (!walking || locked()) return;
   look = { id: e.pointerId, x: e.clientX, y: e.clientY };
   canvas.setPointerCapture(e.pointerId);
 });
 canvas.addEventListener('pointermove', (e) => {
-  if (!walking || look?.id !== e.pointerId) return;
-  camera.rotation.y += (e.clientX - look.x) * 0.005;
-  camera.rotation.x = THREE.MathUtils.clamp(camera.rotation.x + (e.clientY - look.y) * 0.005, -1.2, 1.2);
+  if (!walking || locked() || look?.id !== e.pointerId) return;
+  turn((e.clientX - look.x) * 0.005, (e.clientY - look.y) * 0.005);
   Object.assign(look, { x: e.clientX, y: e.clientY });
 });
 for (const type of ['pointerup', 'pointercancel']) canvas.addEventListener(type, () => { look = null; });
+
+lockButton.onclick = () => { lockButton.blur(); toggleLock(); };
+document.addEventListener('mousemove', (e) => {
+  // A locked mouse works like a game: move right to look right, up to look up.
+  if (walking && locked()) turn(-e.movementX * 0.0025, -e.movementY * 0.0025);
+});
+document.addEventListener('pointerlockchange', () => {
+  look = null;
+  if (!locked()) keys.clear();
+  lockButton.textContent = locked() ? 'Unlock mouse (L)' : 'Lock mouse (L)';
+  if (walking) help.textContent = locked() ? 'Mouse locked. Move with WASD or the arrow keys. Press Esc or L to release.' : WALK_HELP;
+});
+document.addEventListener('pointerlockerror', lockRefused);
 
 for (const button of pad.querySelectorAll('button')) {
   const code = button.dataset.key;
@@ -429,6 +466,7 @@ for (const button of pad.querySelectorAll('button')) {
 document.getElementById('labels').onchange = (e) => { labels.visible = e.target.checked; };
 addEventListener('keydown', (e) => {
   if (walking && e.code.startsWith('Arrow')) e.preventDefault();
+  if (walking && canLock && e.code === 'KeyL' && !e.repeat) toggleLock();
   keys.add(e.code);
 });
 addEventListener('keyup', (e) => keys.delete(e.code));
