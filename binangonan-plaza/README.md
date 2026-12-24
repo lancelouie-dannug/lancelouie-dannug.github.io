@@ -1,6 +1,7 @@
 # Binangonan Plaza: 3D baseline
 
-A three.js walk-around of Santa Ursula Parish Church, Ynares Plaza and the surrounding blocks in Binangonan, Rizal.
+A three.js walk-around of Ynares Plaza (the covered court meant by "Binangonan Plaza" here),
+Santa Ursula Parish Church and the surrounding blocks in Binangonan, Rizal.
 **It is a baseline:** the ground plan comes from OpenStreetMap, but no photos or site measurements went into it.
 
 ## Run
@@ -22,6 +23,8 @@ Then open <http://localhost:8000/binangonan-plaza/>. Opening `index.html` straig
 | Three-tier octagonal tower on a square base, dome and cross, St. Ursula statue | Written descriptions (NCCA notice, blog) |
 | All heights (no nearby building has one mapped), colours, roofs, windows | Estimated |
 | Ynares Plaza as an open-sided arched roof on posts | Assumed: mapped only as a basketball building |
+| Ynares Plaza has a stage | [Municipal bid notice](https://binangonan.gov.ph/wp-content/uploads/2025/02/Invitation-to-Bid-Infra-March-4-2025.pdf) (stage roofing and facade), read as a search summary |
+| Stage at the west end, its look and size; court markings and hoops | Assumed |
 | Tower on the east (viewer's right) | Assumed: "right side" in the sources is ambiguous |
 
 The map marks the church's main entrance about 9 m west of the middle of the front wall.

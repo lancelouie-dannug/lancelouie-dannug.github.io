@@ -39,6 +39,7 @@ const M = {
   campus: mat(0xaaa58f), court: mat(0x6f8f7c), canopy: mat(0x6e8796),
 };
 M.canopy.side = THREE.DoubleSide;
+M.canopy.emissive.set(0x2a353c); // keeps the underside from going black
 
 // Ground polygons that stop the walking camera.
 const colliders = [];
@@ -227,6 +228,49 @@ function court(parent, { pts }) {
   }
 }
 
+// Ynares Plaza: a stage at one end and a basketball court on the rest of the floor.
+// The stage is on record (municipal bid notices); which end, and every size here, is a guess.
+function plazaFittings(parent, { pts }) {
+  let [a, b, c, d] = pts.map(([x, z]) => new THREE.Vector3(x, 0, z));
+  if (a.distanceTo(b) > b.distanceTo(c)) [a, b, c, d] = [b, c, d, a];
+  const west = a.clone().lerp(b, 0.5), east = d.clone().lerp(c, 0.5);
+  const length = west.distanceTo(east), width = a.distanceTo(b);
+  const g = new THREE.Group(); // origin mid west end, +z running to the east end
+  g.position.copy(west);
+  g.rotation.y = Math.atan2(east.x - west.x, east.z - west.z);
+  parent.add(g);
+
+  const w = width - 4;
+  box(g, w, 1.2, 5, M.path, 0, 0, 3);
+  box(g, w, 5.5, 0.4, M.trim, 0, 0, 0.5);
+  box(g, w * 0.5, 3.6, 0.2, M.school, 0, 1.6, 0.75);
+  box(g, w * 0.6, 0.8, 0.5, M.roof, 0, 5.5, 0.5);
+  for (const x of [-w / 2 + 0.3, -w / 4 - 0.6, w / 4 + 0.6, w / 2 - 0.3]) box(g, 0.6, 5.5, 0.6, M.stone, x, 0, 0.7);
+  for (const s of [-1, 1]) {
+    for (let i = 0; i < 4; i++) box(g, 1.8, 1.2 - i * 0.3, 0.4, M.paving, s * (w / 2 - 1.2), 0, 5.7 + i * 0.4);
+  }
+  g.updateMatrixWorld();
+  collide([[-w / 2, 0.2], [w / 2, 0.2], [w / 2, 5.5], [-w / 2, 5.5]].map(([x, z]) => {
+    const p = g.localToWorld(new THREE.Vector3(x, 0, z));
+    return [p.x, p.z];
+  }));
+
+  const mid = (length + 6) / 2;
+  const line = (lw, ld, x, z) => box(g, lw, 0.02, ld, M.trim, x, 0.18, z);
+  for (const s of [-1, 1]) {
+    line(0.12, 28, s * 7.5, mid);
+    line(15, 0.12, 0, mid + s * 14);
+    const z = mid + s * 13;
+    add(g, new THREE.CylinderGeometry(0.12, 0.12, 3.4, 8), M.metal, 0, 1.7, z + s * 0.6);
+    box(g, 1.8, 1.05, 0.08, M.trim, 0, 2.9, z + s * 0.2);
+    add(g, new THREE.TorusGeometry(0.23, 0.03, 8, 24), M.roof, 0, 3.05, z - s * 0.12).rotation.x = Math.PI / 2;
+  }
+  line(15, 0.12, 0, mid);
+  add(g, new THREE.TorusGeometry(1.8, 0.06, 4, 48), M.trim, 0, 0.19, mid).rotation.x = Math.PI / 2;
+  parent.userData.stage = g;
+  parent.userData.courtLength = length;
+}
+
 function buildSurroundings() {
   const g = new THREE.Group();
   const roads = map.roads.flatMap((r) =>
@@ -252,6 +296,7 @@ function buildSurroundings() {
     for (const [x, z] of unclosed(r.pts)) post(g, x, z, 5);
   }
   for (const c of map.courts) court(g, c);
+  plazaFittings(g, map.courts.find((c) => c.name === 'Ynares Plaza'));
   return g;
 }
 
@@ -315,18 +360,21 @@ const help = document.getElementById('help');
 function overview() {
   walk.unlock();
   orbit.enabled = true;
-  // Pull back on narrow screens so the whole facade stays in view.
+  // Pull back on narrow screens so the whole court stays in view.
   const k = THREE.MathUtils.clamp(1.2 / camera.aspect, 1, 1.6);
-  orbit.target.set(-20, 0, 6);
-  camera.position.set(-55, 90, 130).multiplyScalar(k).add(orbit.target);
+  // A tall screen only has room for the court; a wide one also takes in the church.
+  if (camera.aspect < 1) orbit.target.set(-52, 2, 14);
+  else orbit.target.set(-36, 2, 8);
+  camera.position.set(-8, 40, 74).multiplyScalar(k).add(orbit.target);
   orbit.update();
   help.textContent = 'Drag to rotate, scroll to zoom.';
 }
 function startWalk() {
   orbit.enabled = false;
-  const x = church.userData.facadeX;
-  camera.position.copy(church.localToWorld(new THREE.Vector3(x, 1.65, 16)));
-  camera.lookAt(church.localToWorld(new THREE.Vector3(x, 8, 0)));
+  // Inside the far end of the court, facing the stage.
+  const { stage, courtLength } = surroundings.userData;
+  camera.position.copy(stage.localToWorld(new THREE.Vector3(4.5, 1.65, courtLength - 3)));
+  camera.lookAt(stage.localToWorld(new THREE.Vector3(0, 3.5, 0)));
   camera.updateMatrix(); // movement reads the matrix, which otherwise waits for a render
   walk.lock();
   help.textContent = 'WASD or arrows to move, Shift to run, Esc to release the mouse.';
