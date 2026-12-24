@@ -17,6 +17,8 @@ CHURCH = 274709411
 FRONT = (5, 0)
 AREAS = {458980520: "plaza", 498603563: "churchyard", 274709404: "campus"}
 COURTS = {274709426, 458980677}
+# Some businesses are mapped as an outline with no "building" tag.
+BUSINESS = {"bank", "bar", "cafe", "fast_food", "pharmacy", "restaurant"}
 
 download = json.loads(Path(sys.argv[1]).read_text())
 nodes = {e["id"]: e for e in download["elements"] if e["type"] == "node"}
@@ -39,7 +41,7 @@ def near(pts):
 
 data = {
     "attribution": "Map data (c) OpenStreetMap contributors, ODbL 1.0: https://www.openstreetmap.org/copyright",
-    "buildings": [], "roofs": [], "courts": [], "roads": [], "areas": [],
+    "buildings": [], "roofs": [], "courts": [], "roads": [], "areas": [], "places": [],
 }
 for wid, way in ways.items():
     tags = way.get("tags", {})
@@ -55,7 +57,9 @@ for wid, way in ways.items():
         data["courts"].append(item)
     elif tags.get("building") == "roof":
         data["roofs"].append(item)
-    elif "building" in tags:
+    elif "building" in tags or (
+        way["nodes"][0] == way["nodes"][-1] and ("shop" in tags or tags.get("amenity") in BUSINESS)
+    ):
         if "building:levels" in tags:
             item["levels"] = float(tags["building:levels"])
         if tags.get("building") in ("school", "retail"):
@@ -65,6 +69,14 @@ for wid, way in ways.items():
         data["buildings"].append(item)
     elif "highway" in tags:
         data["roads"].append({**item, "kind": tags["highway"]})
+
+# Named shops and services mapped as single points, for signs.
+for n in nodes.values():
+    tags = n.get("tags", {})
+    if "name" in tags and ("shop" in tags or tags.get("amenity") in BUSINESS):
+        pt = points({"nodes": [n["id"]]})
+        if near(pt):
+            data["places"].append({"name": tags["name"], "pt": pt[0]})
 
 outline = points(ways[CHURCH])[:-1]
 (ax, az), (bx, bz) = outline[FRONT[0]], outline[FRONT[1]]

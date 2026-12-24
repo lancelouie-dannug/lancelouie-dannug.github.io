@@ -1,7 +1,10 @@
 import * as THREE from './vendor/three.bundle.min.js';
 import { OrbitControls, PointerLockControls, mergeGeometries } from './vendor/three.bundle.min.js';
+import { detailBlocks } from './blocks.js';
 
 const map = await (await fetch('map-data.json')).json();
+// Buildings this close to the middle of Ynares Plaza get windows, roofs and shopfronts.
+const DETAIL_RADIUS = 100;
 
 // Church dimensions that the map does not give. All estimates.
 const CHURCH = {
@@ -279,9 +282,16 @@ function buildSurroundings() {
   const ground = { campus: [M.campus, 0.04], plaza: [M.paving, 0.08], churchyard: [M.path, 0.1] };
   for (const area of map.areas) add(g, prism(area.pts, ground[area.kind][1]), ground[area.kind][0], 0, 0, 0);
 
-  const walls = { plain: [], school: [], retail: [] }, tops = [];
+  const walls = { plain: [], school: [], retail: [] }, tops = [], nearby = [];
+  const plaza = centre(map.courts.find((c) => c.name === 'Ynares Plaza').pts);
   for (const b of map.buildings) {
     const height = b.levels ? b.levels * 3 : b.kind === 'school' ? 9 : b.kind === 'retail' ? 7 : 6;
+    const [x, z] = centre(b.pts);
+    if (Math.hypot(x - plaza[0], z - plaza[1]) <= DETAIL_RADIUS) {
+      nearby.push({ pts: unclosed(b.pts), height, name: /School/.test(b.name ?? '') ? undefined : b.name });
+      collide(unclosed(b.pts));
+      continue;
+    }
     walls[b.kind ?? 'plain'].push(prism(b.pts, height));
     tops.push(prism(b.pts, 0.3, height));
     collide(unclosed(b.pts));
@@ -290,6 +300,8 @@ function buildSurroundings() {
   addMerged(g, walls.school, M.school);
   addMerged(g, walls.retail, M.retail);
   addMerged(g, tops, M.rooftop);
+  g.add(detailBlocks(nearby, map, prism));
+  g.userData.detailed = nearby.length;
 
   for (const r of map.roofs) {
     add(g, prism(r.pts, 0.3, 5), M.canopy, 0, 0, 0);
