@@ -1,5 +1,5 @@
 import * as THREE from './vendor/three.bundle.min.js';
-import { OrbitControls, PointerLockControls, mergeGeometries } from './vendor/three.bundle.min.js';
+import { OrbitControls, mergeGeometries } from './vendor/three.bundle.min.js';
 import { detailBlocks } from './blocks.js';
 
 const map = await (await fetch('map-data.json')).json();
@@ -365,13 +365,24 @@ orbit.maxPolarAngle = Math.PI / 2 - 0.05;
 orbit.minDistance = 8;
 orbit.maxDistance = 380;
 
-const walk = new PointerLockControls(camera, renderer.domElement);
+// Walking: drag to look, keys or on-screen arrows to move. No mouse capture, so it
+// also works on touch screens and inside embedded previews.
+camera.rotation.order = 'YXZ';
+let walking = false;
 const keys = new Set();
 const help = document.getElementById('help');
+const pad = document.getElementById('pad');
+const canvas = renderer.domElement;
 
+function setWalking(on) {
+  walking = on;
+  orbit.enabled = !on;
+  pad.hidden = !on;
+  keys.clear();
+  document.body.classList.toggle('walking', on);
+}
 function overview() {
-  walk.unlock();
-  orbit.enabled = true;
+  setWalking(false);
   // Pull back on narrow screens so the whole court stays in view.
   const k = THREE.MathUtils.clamp(1.2 / camera.aspect, 1, 1.6);
   // A tall screen only has room for the court; a wide one also takes in the church.
@@ -379,29 +390,49 @@ function overview() {
   else orbit.target.set(-36, 2, 8);
   camera.position.set(-8, 40, 74).multiplyScalar(k).add(orbit.target);
   orbit.update();
-  help.textContent = 'Drag to rotate, scroll to zoom.';
+  help.textContent = 'Drag to rotate, scroll or pinch to zoom.';
 }
 function startWalk() {
-  orbit.enabled = false;
+  setWalking(true);
   // Inside the far end of the court, facing the stage.
   const { stage, courtLength } = surroundings.userData;
   camera.position.copy(stage.localToWorld(new THREE.Vector3(4.5, 1.65, courtLength - 3)));
   camera.lookAt(stage.localToWorld(new THREE.Vector3(0, 3.5, 0)));
-  camera.updateMatrix(); // movement reads the matrix, which otherwise waits for a render
-  walk.lock();
-  help.textContent = 'WASD or arrows to move, Shift to run, Esc to release the mouse.';
+  help.textContent = 'Drag to look around. Move with WASD, the arrow keys or the on-screen arrows. Shift runs.';
 }
 
 document.getElementById('orbit').onclick = overview;
-const walkButton = document.getElementById('walk');
-walkButton.onclick = (e) => { e.target.blur(); startWalk(); };
-// Walking needs a mouse and keyboard.
-if (matchMedia('(pointer: coarse)').matches) walkButton.hidden = true;
-walk.addEventListener('unlock', () => keys.clear());
-renderer.domElement.addEventListener('click', () => { if (!orbit.enabled) walk.lock(); });
+document.getElementById('walk').onclick = (e) => { e.target.blur(); startWalk(); };
+
+let look = null;
+canvas.addEventListener('pointerdown', (e) => {
+  if (!walking) return;
+  look = { id: e.pointerId, x: e.clientX, y: e.clientY };
+  canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener('pointermove', (e) => {
+  if (!walking || look?.id !== e.pointerId) return;
+  camera.rotation.y += (e.clientX - look.x) * 0.005;
+  camera.rotation.x = THREE.MathUtils.clamp(camera.rotation.x + (e.clientY - look.y) * 0.005, -1.2, 1.2);
+  Object.assign(look, { x: e.clientX, y: e.clientY });
+});
+for (const type of ['pointerup', 'pointercancel']) canvas.addEventListener(type, () => { look = null; });
+
+for (const button of pad.querySelectorAll('button')) {
+  const code = button.dataset.key;
+  button.addEventListener('pointerdown', (e) => { button.setPointerCapture(e.pointerId); keys.add(code); });
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+    button.addEventListener(type, () => keys.delete(code));
+  }
+  button.addEventListener('contextmenu', (e) => e.preventDefault());
+}
 document.getElementById('labels').onchange = (e) => { labels.visible = e.target.checked; };
-addEventListener('keydown', (e) => keys.add(e.code));
+addEventListener('keydown', (e) => {
+  if (walking && e.code.startsWith('Arrow')) e.preventDefault();
+  keys.add(e.code);
+});
 addEventListener('keyup', (e) => keys.delete(e.code));
+addEventListener('blur', () => keys.clear());
 addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
@@ -428,18 +459,31 @@ function move(dt) {
   if (!forward && !right) return;
   const step = ((down('ShiftLeft', 'ShiftRight') ? 12 : 5) * dt) / Math.hypot(forward, right);
   const before = camera.position.clone();
-  walk.moveForward(forward * step);
-  walk.moveRight(right * step);
+  const sin = Math.sin(camera.rotation.y), cos = Math.cos(camera.rotation.y);
+  camera.position.x += (right * cos - forward * sin) * step;
+  camera.position.z += (-right * sin - forward * cos) * step;
   // Resolve each axis separately so the camera slides along walls.
   if (blocked(camera.position.x, before.z)) camera.position.x = before.x;
   if (blocked(camera.position.x, camera.position.z)) camera.position.z = before.z;
 }
 
 overview();
+// Keep the viewer's place if the hosted preview reloads with a new version.
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => ({ walking, position: camera.position.toArray(), rotation: [camera.rotation.x, camera.rotation.y] }));
+function restore(saved) {
+  if (!saved?.walking) return;
+  startWalk();
+  camera.position.fromArray(saved.position);
+  camera.rotation.set(saved.rotation[0], saved.rotation[1], 0);
+}
+if (hot?.ready) hot.ready(restore);
+else restore(hot?.data);
+
 const timer = new THREE.Timer();
 renderer.setAnimationLoop((time) => {
   timer.update(time);
-  if (walk.isLocked) move(Math.min(timer.getDelta(), 0.05));
+  if (walking) move(Math.min(timer.getDelta(), 0.05));
   renderer.render(scene, camera);
 });
 

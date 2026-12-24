@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Binangonan Plaza: 3D baseline</title>
+<meta name="claude:search" content="A walkable three.js baseline model of Ynares Plaza and the streets around it in Binangonan, Rizal. Orbit for an overview or walk at street level. Footprints and streets come from OpenStreetMap; the appearance of buildings is estimated or invented.">
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; font: 14px/1.4 system-ui, sans-serif; background: #bcd6ea; }
   canvas { display: block; touch-action: none; }
@@ -13,6 +14,11 @@
   #panel button { margin: 6px 6px 0 0; padding: 6px 10px; border: 0; border-radius: 6px; cursor: pointer; }
   #panel a { color: #9fc4ff; }
   #panel label { display: block; margin-top: 8px; }
+  #walk { background: #ffd36b; font-weight: 600; }
+  #pad { position: fixed; left: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(3, 56px); grid-auto-rows: 56px; gap: 6px; }
+  #pad[hidden] { display: none; }
+  #pad button { border: 0; border-radius: 12px; background: rgba(20, 24, 30, .7); color: #fff; font-size: 22px; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  @media (max-width: 600px) { .walking #panel p, .walking #panel label { display: none; } }
   @media (max-width: 600px) { #panel { font-size: 12px; max-width: 210px; } #panel .extra { display: none; } }
 </style>
 </head>
@@ -25,6 +31,10 @@
   <label><input type="checkbox" id="labels" checked> Show labels</label>
   <button id="orbit">Overview</button><button id="walk">Walk</button>
   <p id="help" class="extra">Drag to rotate, scroll to zoom.</p>
+</div>
+<div id="pad" hidden>
+  <span></span><button data-key="KeyW" aria-label="Forward">&#9650;</button><span></span>
+  <button data-key="KeyA" aria-label="Left">&#9664;</button><button data-key="KeyS" aria-label="Back">&#9660;</button><button data-key="KeyD" aria-label="Right">&#9654;</button>
 </div>
 <script type="module" src="scene.js"></script>
 </body>
