@@ -11,6 +11,7 @@
   #panel h1 { margin: 0 0 4px; font-size: 16px; }
   #panel p { margin: 4px 0; color: #c9d1dc; }
   #panel button { margin: 6px 6px 0 0; padding: 6px 10px; border: 0; border-radius: 6px; cursor: pointer; }
+  #panel a { color: #9fc4ff; }
   #panel label { display: block; margin-top: 8px; }
   @media (max-width: 600px) { #panel { font-size: 12px; max-width: 210px; } #panel .extra { display: none; } }
 </style>
@@ -18,9 +19,10 @@
 <body>
 <div id="panel">
   <h1>Binangonan Plaza</h1>
-  <p><b>Rough baseline, not survey-accurate.</b></p>
-  <p class="extra">Church features follow written descriptions; its size and colours are estimates. Plaza, roads, trees and neighbouring buildings are invented placeholders.</p>
-  <label><input type="checkbox" id="placeholders" checked> Show placeholders</label>
+  <p><b>Baseline model.</b></p>
+  <p class="extra">Footprints and streets are from the map. Heights, colours, roofs and the church facade are estimates.</p>
+  <p><a href="https://www.openstreetmap.org/copyright">&copy; OpenStreetMap contributors</a></p>
+  <label><input type="checkbox" id="labels" checked> Show labels</label>
   <button id="orbit">Overview</button><button id="walk">Walk</button>
   <p id="help" class="extra">Drag to rotate, scroll to zoom.</p>
 </div>
