@@ -3,8 +3,6 @@ import { OrbitControls, mergeGeometries } from './vendor/three.bundle.min.js';
 import { detailBlocks } from './blocks.js';
 
 const map = await (await fetch('map-data.json')).json();
-// Buildings this close to the middle of Ynares Plaza get windows, roofs and shopfronts.
-const DETAIL_RADIUS = 100;
 
 // Church dimensions that the map does not give. All estimates.
 const CHURCH = {
@@ -26,11 +24,14 @@ document.body.appendChild(renderer.domElement);
 
 scene.add(new THREE.HemisphereLight(0xffffff, 0x6b6a55, 1.4));
 const sun = new THREE.DirectionalLight(0xfff2da, 2.2);
-sun.position.set(-60, 130, 100);
+sun.position.set(-90, 195, 150);
 sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
-Object.assign(sun.shadow.camera, { left: -170, right: 170, top: 170, bottom: -170, far: 450 });
+const shadowSize = matchMedia('(pointer: coarse)').matches ? 2048 : 4096;
+sun.shadow.mapSize.set(shadowSize, shadowSize);
+Object.assign(sun.shadow.camera, { left: -290, right: 290, top: 290, bottom: -290, far: 600 });
 sun.shadow.bias = -0.0005;
+renderer.shadowMap.autoUpdate = false;
+renderer.shadowMap.needsUpdate = true;
 scene.add(sun);
 
 const mat = (color) => new THREE.MeshStandardMaterial({ color, roughness: 0.92 });
@@ -38,7 +39,7 @@ const M = {
   stone: mat(0xcdbd9c), trim: mat(0xe6dbc2), dark: mat(0x5a3d2b), roof: mat(0x8e4a36),
   glass: mat(0x35536b), ground: mat(0x8f9a6e), paving: mat(0xc9c2b4), path: mat(0xa9a092),
   road: mat(0x55575b), trunk: mat(0x6e4f33), leaf: mat(0x4f7d3a), metal: mat(0x33363a),
-  block: mat(0xd8d4cc), school: mat(0xd9c7a3), retail: mat(0xc7ccd1), rooftop: mat(0x8d8a86),
+  school: mat(0xd9c7a3),
   campus: mat(0xaaa58f), court: mat(0x6f8f7c), canopy: mat(0x6e8796),
 };
 M.canopy.side = THREE.DoubleSide;
@@ -282,26 +283,14 @@ function buildSurroundings() {
   const ground = { campus: [M.campus, 0.04], plaza: [M.paving, 0.08], churchyard: [M.path, 0.1] };
   for (const area of map.areas) add(g, prism(area.pts, ground[area.kind][1]), ground[area.kind][0], 0, 0, 0);
 
-  const walls = { plain: [], school: [], retail: [] }, tops = [], nearby = [];
-  const plaza = centre(map.courts.find((c) => c.name === 'Ynares Plaza').pts);
-  for (const b of map.buildings) {
+  const buildings = map.buildings.map((b) => {
+    const pts = unclosed(b.pts);
+    collide(pts);
     const height = b.levels ? b.levels * 3 : b.kind === 'school' ? 9 : b.kind === 'retail' ? 7 : 6;
-    const [x, z] = centre(b.pts);
-    if (Math.hypot(x - plaza[0], z - plaza[1]) <= DETAIL_RADIUS) {
-      nearby.push({ pts: unclosed(b.pts), height, name: /School/.test(b.name ?? '') ? undefined : b.name });
-      collide(unclosed(b.pts));
-      continue;
-    }
-    walls[b.kind ?? 'plain'].push(prism(b.pts, height));
-    tops.push(prism(b.pts, 0.3, height));
-    collide(unclosed(b.pts));
-  }
-  addMerged(g, walls.plain, M.block);
-  addMerged(g, walls.school, M.school);
-  addMerged(g, walls.retail, M.retail);
-  addMerged(g, tops, M.rooftop);
-  g.add(detailBlocks(nearby, map, prism));
-  g.userData.detailed = nearby.length;
+    return { pts, height, name: /School/.test(b.name ?? '') ? undefined : b.name };
+  });
+  g.add(detailBlocks(buildings, map, prism));
+  g.userData.detailed = buildings.length;
 
   for (const r of map.roofs) {
     add(g, prism(r.pts, 0.3, 5), M.canopy, 0, 0, 0);

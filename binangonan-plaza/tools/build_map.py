@@ -1,6 +1,6 @@
 """Turn an OpenStreetMap API download into map-data.json.
 
-    curl -o osm-download.json "https://api.openstreetmap.org/api/0.6/map.json?bbox=121.1908,14.4626,121.1954,14.4670"
+    curl -o osm-download.json "https://api.openstreetmap.org/api/0.6/map.json?bbox=121.1903,14.4624,121.1954,14.4670"
     python3 binangonan-plaza/tools/build_map.py osm-download.json
 
 Output coordinates are metres from ORIGIN: x = east, z = south (three.js ground plane).
@@ -11,7 +11,9 @@ import sys
 from pathlib import Path
 
 ORIGIN = (14.4648, 121.1931)
+# Keep whatever comes within this many metres of Ynares Plaza or of ORIGIN by the church.
 RADIUS = 220
+PLAZA = 274709426
 CHURCH = 274709411
 # Vertices of the church outline at the west and east ends of its front (south) wall.
 FRONT = (5, 0)
@@ -35,8 +37,12 @@ def points(way):
     return out
 
 
+corners = points(ways[PLAZA])[:-1]
+centre = [sum(c[0] for c in corners) / len(corners), sum(c[1] for c in corners) / len(corners)]
+
+
 def near(pts):
-    return any(math.hypot(x, z) < RADIUS for x, z in pts)
+    return any(math.dist(p, centre) < RADIUS or math.hypot(*p) < RADIUS for p in pts)
 
 
 data = {

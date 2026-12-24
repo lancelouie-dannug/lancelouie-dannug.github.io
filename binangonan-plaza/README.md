@@ -24,7 +24,7 @@ On a computer, press L or **Lock mouse** to look without dragging; Esc releases 
 | Two-tier Baroque facade, pediment, arched door, pilasters, rose window | Written descriptions (Wikipedia, NCCA notice) |
 | Three-tier octagonal tower on a square base, dome and cross, St. Ursula statue | Written descriptions (NCCA notice, blog) |
 | All heights (no nearby building has one mapped), colours, roofs, windows | Estimated |
-| Buildings within 100 m of Ynares Plaza: hip roofs, windows, shopfronts, awnings (`blocks.js`) | Invented |
+| All buildings (within about 220 m of Ynares Plaza or the church): hip roofs, windows, shopfronts, awnings (`blocks.js`) | Invented |
 | Business signs | Names from OpenStreetMap, which may be out of date; sign design invented |
 | Ynares Plaza as an open-sided arched roof on posts | Assumed: mapped only as a basketball building |
 | Ynares Plaza has a stage | [Municipal bid notice](https://binangonan.gov.ph/wp-content/uploads/2025/02/Invitation-to-Bid-Infra-March-4-2025.pdf) (stage roofing and facade), read as a search summary |

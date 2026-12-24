@@ -1,4 +1,4 @@
-// Street-level detail for the buildings near the plaza. Footprints and business names are
+// Street-level detail for the buildings. Footprints and business names are
 // from the map; wall and roof colours, windows, shopfronts and roof shapes are invented.
 import * as THREE from './vendor/three.bundle.min.js';
 import { mergeGeometries } from './vendor/three.bundle.min.js';
@@ -92,11 +92,20 @@ export function detailBlocks(buildings, { roads, places }, prism) {
       new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), angle),
       new THREE.Vector3(w, h, d)));
   };
-  const streets = roads.filter((r) => r.kind !== 'footway');
-  const toStreet = (p) => Math.min(...streets.flatMap((r) => r.pts.slice(1).map((q, i) => toSegment(p, r.pts[i], q))));
+  const segments = roads.filter((r) => r.kind !== 'footway').flatMap((r) => r.pts.slice(1).map((q, i) => [r.pts[i], q]));
+  const toStreet = (p) => segments.reduce((best, [a, b]) => Math.min(best, toSegment(p, a, b)), Infinity);
+  // Bounding boxes rule out most buildings before the slower polygon test.
+  const bounds = buildings.map(({ pts }) => {
+    const xs = pts.map((p) => p[0]), zs = pts.map((p) => p[1]);
+    return [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)];
+  });
+  const covered = ([x, z]) => buildings.some((b, i) => {
+    const [minX, maxX, minZ, maxZ] = bounds[i];
+    return x >= minX && x <= maxX && z >= minZ && z <= maxZ && inside([x, z], b.pts);
+  });
 
   // A wall is visible if the space just outside it is not another building.
-  const open = (edge) => !buildings.some((b) => inside(edge.at(edge.length / 2, 0.4), b.pts));
+  const open = (edge) => !covered(edge.at(edge.length / 2, 0.4));
 
   const shells = buildings.map((building, i) => {
     const { pts, height } = building;
@@ -115,10 +124,10 @@ export function detailBlocks(buildings, { roads, places }, prism) {
         const d = gap * (k + 0.5);
         for (let floor = 0; floor < Math.floor(height / 3); floor++) {
           if (floor === 0 && shop) {
-            part(SHUTTER, edge.at(d, 0.04), 1.2, edge.angle, Math.min(gap - 0.4, 2.4), 2.4, 0.08);
+            part(SHUTTER, edge.at(d, 0.08), 1.2, edge.angle, Math.min(gap - 0.4, 2.4), 2.4, 0.08);
           } else {
-            part(FRAME, edge.at(d, 0.03), floor * 3 + 1.7, edge.angle, 1.4, 1.3, 0.06);
-            part(GLASS, edge.at(d, 0.07), floor * 3 + 1.7, edge.angle, 1.2, 1.1, 0.04);
+            part(FRAME, edge.at(d, 0.06), floor * 3 + 1.7, edge.angle, 1.4, 1.3, 0.06);
+            part(GLASS, edge.at(d, 0.09), floor * 3 + 1.7, edge.angle, 1.2, 1.1, 0.04);
           }
         }
       }
@@ -157,9 +166,10 @@ export function detailBlocks(buildings, { roads, places }, prism) {
     mesh.castShadow = mesh.receiveShadow = true;
     group.add(mesh);
   }
-  const cube = new THREE.BoxGeometry(1, 1, 1);
+  const cube = new THREE.BoxGeometry(1, 1, 1), panel = new THREE.PlaneGeometry(1, 1);
   for (const [material, matrices] of boxes) {
-    const mesh = new THREE.InstancedMesh(cube, material, matrices.length);
+    const shape = AWNINGS.includes(material) ? cube : panel;
+    const mesh = new THREE.InstancedMesh(shape, material, matrices.length);
     matrices.forEach((m, i) => mesh.setMatrixAt(i, m));
     mesh.receiveShadow = true;
     group.add(mesh);
