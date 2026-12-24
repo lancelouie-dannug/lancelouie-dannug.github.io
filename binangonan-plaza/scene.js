@@ -229,7 +229,7 @@ function court(parent, { pts }) {
 }
 
 // Ynares Plaza: a stage at one end and a basketball court on the rest of the floor.
-// The stage is on record (municipal bid notices); which end, and every size here, is a guess.
+// The stage is at the J. P. Rizal Avenue (west) end. Its look and every size here are guesses.
 function plazaFittings(parent, { pts }) {
   let [a, b, c, d] = pts.map(([x, z]) => new THREE.Vector3(x, 0, z));
   if (a.distanceTo(b) > b.distanceTo(c)) [a, b, c, d] = [b, c, d, a];

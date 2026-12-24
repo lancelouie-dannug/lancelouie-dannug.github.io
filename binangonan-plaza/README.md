@@ -24,7 +24,8 @@ Then open <http://localhost:8000/binangonan-plaza/>. Opening `index.html` straig
 | All heights (no nearby building has one mapped), colours, roofs, windows | Estimated |
 | Ynares Plaza as an open-sided arched roof on posts | Assumed: mapped only as a basketball building |
 | Ynares Plaza has a stage | [Municipal bid notice](https://binangonan.gov.ph/wp-content/uploads/2025/02/Invitation-to-Bid-Infra-March-4-2025.pdf) (stage roofing and facade), read as a search summary |
-| Stage at the west end, its look and size; court markings and hoops | Assumed |
+| Stage at the J. P. Rizal Avenue (west) end | Confirmed by local knowledge |
+| Stage's look and size; court markings and hoops | Assumed |
 | Tower on the east (viewer's right) | Assumed: "right side" in the sources is ambiguous |
 
 The map marks the church's main entrance about 9 m west of the middle of the front wall.
