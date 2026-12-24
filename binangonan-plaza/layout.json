@@ -1,0 +1,52 @@
+{
+  "_about": "Units are metres. Origin = church main door. +x = viewer's right when facing the church, +z = out into the plaza. Compass orientation is unknown.",
+  "reference": { "lat": 14.4648, "lon": 121.1931, "note": "Approximate church position from web listings. Not used for geometry yet." },
+  "church": {
+    "_basis": "Feature list is from published descriptions. Every dimension and colour is an estimate.",
+    "facadeWidth": 18,
+    "facadeTier1Height": 7.5,
+    "facadeTier2Height": 6,
+    "pedimentHeight": 4,
+    "naveWidth": 16,
+    "naveLength": 42,
+    "naveHeight": 10,
+    "towerWidth": 6,
+    "towerSide": 1
+  },
+  "placeholders": {
+    "_basis": "Nothing in here is surveyed. Replace with real footprints.",
+    "plaza": { "x": 0, "z": 30, "width": 54, "depth": 52 },
+    "paths": [
+      { "x": 0, "z": 30, "width": 6, "depth": 52 },
+      { "x": 0, "z": 30, "width": 54, "depth": 4 }
+    ],
+    "roads": [
+      { "x": 0, "z": 61, "width": 130, "depth": 8 },
+      { "x": -34, "z": 10, "width": 8, "depth": 110 },
+      { "x": 34, "z": 10, "width": 8, "depth": 110 }
+    ],
+    "trees": [
+      [-22, 10], [-22, 22], [-22, 38], [-22, 50],
+      [22, 10], [22, 22], [22, 38], [22, 50],
+      [-10, 52], [10, 52]
+    ],
+    "benches": [
+      [-5, 16, 90], [5, 16, -90], [-5, 44, 90], [5, 44, -90],
+      [-14, 34, 0], [14, 34, 0]
+    ],
+    "lamps": [
+      [-4, 8], [4, 8], [-4, 26], [4, 26], [-4, 54], [4, 54], [-18, 30], [18, 30]
+    ],
+    "buildings": [
+      { "x": -48, "z": 0, "width": 14, "depth": 18, "height": 7 },
+      { "x": -48, "z": 24, "width": 14, "depth": 20, "height": 10 },
+      { "x": -48, "z": 46, "width": 14, "depth": 16, "height": 6 },
+      { "x": 48, "z": 2, "width": 14, "depth": 22, "height": 8 },
+      { "x": 48, "z": 28, "width": 14, "depth": 18, "height": 6 },
+      { "x": 48, "z": 48, "width": 14, "depth": 14, "height": 9 },
+      { "x": -18, "z": 74, "width": 22, "depth": 12, "height": 7 },
+      { "x": 8, "z": 74, "width": 18, "depth": 12, "height": 9 },
+      { "x": 30, "z": 74, "width": 16, "depth": 12, "height": 6 }
+    ]
+  }
+}
